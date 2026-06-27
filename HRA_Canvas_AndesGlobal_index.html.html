@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HRA Canvas — Andes Global Services Ecuador</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --surface-0: #f4f3f0;
+    --surface-1: #fafaf8;
+    --surface-2: #ffffff;
+    --text-primary: #0b0b0b;
+    --text-secondary: #52514e;
+    --text-muted: #898781;
+    --border: rgba(11,11,11,0.10);
+    --border-strong: rgba(11,11,11,0.18);
+    --radius: 8px;
+    --accent: #2a78d6;
+    --accent-bg: #e6f1fb;
+    --accent-text: #185fa5;
+    --danger: #d03b3b;
+    --danger-bg: #fcebeb;
+    --danger-text: #a32d2d;
+    --warning: #eda100;
+    --warning-bg: #faeeda;
+    --warning-text: #854f0b;
+    --success: #0ca30c;
+    --success-bg: #eaf3de;
+    --success-text: #3b6d11;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --surface-0: #141413;
+      --surface-1: #1a1a19;
+      --surface-2: #242423;
+      --text-primary: #f5f5f0;
+      --text-secondary: #c3c2b7;
+      --text-muted: #898781;
+      --border: rgba(255,255,255,0.10);
+      --border-strong: rgba(255,255,255,0.18);
+      --accent-bg: #0c3060;
+      --accent-text: #7ab3f0;
+      --danger-bg: #3d1515;
+      --danger-text: #f09595;
+      --warning-bg: #3d2a00;
+      --warning-text: #f5c97a;
+      --success-bg: #0f2a0f;
+      --success-text: #7ec87e;
+    }
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--surface-0);
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding: 24px 16px;
+  }
+
+  .page-header {
+    max-width: 980px;
+    margin: 0 auto 16px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .page-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .page-subtitle {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-top: 2px;
+  }
+
+  .page-meta {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-align: right;
+  }
+
+  .canvas-shell {
+    max-width: 980px;
+    margin: 0 auto;
+    display: flex;
+    min-height: 620px;
+    border: 0.5px solid var(--border-strong);
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--surface-1);
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+
+  .nav {
+    width: 178px;
+    flex-shrink: 0;
+    border-right: 0.5px solid var(--border);
+    background: var(--surface-0);
+    padding: 18px 0;
+  }
+
+  .nav-header {
+    padding: 0 16px 16px;
+    border-bottom: 0.5px solid var(--border);
+    margin-bottom: 12px;
+  }
+
+  .nav-logo {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .nav-project {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-top: 3px;
+    line-height: 1.35;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 16px;
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    border-left: 2.5px solid transparent;
+    transition: background 0.12s, color 0.12s, border-color 0.12s;
+    user-select: none;
+  }
+
+  .nav-item:hover {
+    background: var(--surface-1);
+    color: var(--text-primary);
+  }
+
+  .nav-item.active {
+    border-left-color: var(--accent);
+    background: var(--surface-2);
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .nav-item i { font-size: 15px; flex-shrink: 0; }
+
+  .nav-section-label {
+    font-size: 9.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 10px 16px 4px;
+  }
+
+  .main {
+    flex: 1;
+    overflow-y: auto;
+    padding: 22px 26px;
+  }
+
+  .panel { display: none; }
+  .panel.visible { display: block; }
+
+  .panel-heading {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 3px;
+  }
+
+  .panel-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 18px;
+  }
+
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  @media (max-width: 700px) {
+    .kpi-row { grid-template-columns: repeat(2, 1fr); }
+    .canvas-shell { flex-direction: column; }
+    .nav { width: 100%; border-right: none; border-bottom: 0.5px solid var(--border); }
+    .two-col, .three-col { grid-template-columns: 1fr; }
+  }
+
+  .kpi {
+    background: var(--surface-0);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 13px;
+  }
+
+  .kpi-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 4px;
+    font-weight: 500;
+  }
+
+  .kpi-val {
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1;
+  }
+
+  .kpi-val.danger { color: var(--danger); }
+  .kpi-val.warning { color: var(--warning); }
+  .kpi-val.ok { color: var(--success); }
+
+  .kpi-delta {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 3px;
+  }
+
+  .section-card {
+    background: var(--surface-2);
+    border: 0.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+
+  .section-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+
+  .section-text {
+    font-size: 13px;
+    color: var(--text-primary);
+    line-height: 1.6;
+  }
+
+  .section-text strong { font-weight: 600; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin: 2px 2px 0 0;
+  }
+
+  .tag-blue { background: var(--accent-bg); color: var(--accent-text); }
+  .tag-amber { background: var(--warning-bg); color: var(--warning-text); }
+  .tag-red { background: var(--danger-bg); color: var(--danger-text); }
+  .tag-green { background: var(--success-bg); color: var(--success-text); }
+  .tag-gray { background: var(--surface-0); color: var(--text-secondary); border: 0.5px solid var(--border); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+
+  th {
+    text-align: left;
+    font-weight: 600;
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 6px 10px;
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  td {
+    padding: 7px 10px;
+    border-bottom: 0.5px solid var(--border);
+    color: var(--text-primary);
+    vertical-align: top;
+    line-height: 1.45;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  td.muted { color: var(--text-secondary); font-size: 11px; }
+
+  .risk-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 10px 0;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .risk-row:last-child { border-bottom: none; }
+
+  .risk-dot {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 4px;
+  }
+
+  .risk-body { flex: 1; }
+
+  .risk-name {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  .risk-text {
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+    line-height: 1.45;
+  }
+
+  .semaforo-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 0;
+    border-bottom: 0.5px solid var(--border);
+    font-size: 12.5px;
+  }
+  .semaforo-row:last-child { border-bottom: none; }
+
+  .dot-verde  { width: 10px; height: 10px; border-radius: 50%; background: var(--success); flex-shrink: 0; }
+  .dot-amarillo { width: 10px; height: 10px; border-radius: 50%; background: var(--warning); flex-shrink: 0; }
+
+  .matrix-area {
+    position: relative;
+    width: 100%;
+    height: 260px;
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface-0);
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+
+  .axis-label-x {
+    position: absolute;
+    bottom: 7px;
+    right: 14px;
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  .quadrant {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    font-weight: 600;
+    text-align: center;
+    line-height: 1.4;
+    border-radius: 4px;
+  }
+
+  .team-dot {
+    position: absolute;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s;
+    z-index: 2;
+    color: #fff;
+    border: 2px solid rgba(255,255,255,0.5);
+    letter-spacing: 0.02em;
+  }
+
+  .team-dot:hover { transform: scale(1.2); }
+
+  .tooltip-box {
+    position: absolute;
+    background: var(--surface-2);
+    border: 0.5px solid var(--border-strong);
+    border-radius: var(--radius);
+    padding: 9px 12px;
+    font-size: 11.5px;
+    color: var(--text-primary);
+    z-index: 10;
+    pointer-events: none;
+    display: none;
+    min-width: 160px;
+    line-height: 1.55;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.10);
+  }
+
+  .filter-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .filter-btn {
+    font-size: 11.5px;
+    font-family: 'Inter', sans-serif;
+    padding: 4px 12px;
+    border-radius: 10px;
+    border: 0.5px solid var(--border-strong);
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: background 0.12s, color 0.12s;
+  }
+
+  .filter-btn.selected {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 500;
+  }
+
+  .legend-row {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-top: 8px;
+    align-items: center;
+  }
+
+  .legend-dot {
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+
+  .action-list { list-style: none; }
+
+  .action-list li {
+    display: flex;
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 0.5px solid var(--border);
+    font-size: 12.5px;
+    align-items: flex-start;
+    color: var(--text-primary);
+    line-height: 1.5;
+  }
+
+  .action-list li:last-child { border-bottom: none; }
+
+  .action-num {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--accent-bg);
+    color: var(--accent-text);
+    font-size: 10px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .highlight-card {
+    border-left: 3px solid var(--accent);
+    background: var(--accent-bg);
+  }
+
+  .highlight-card .section-label { color: var(--accent-text); }
+  .highlight-card .section-text { color: var(--accent-text); }
+
+  .axis-y-label {
+    position: absolute;
+    left: 8px;
+    top: 50%;
+    transform: translateY(-50%) rotate(-90deg);
+    font-size: 9px;
+    color: var(--text-muted);
+    transform-origin: center center;
+    white-space: nowrap;
+  }
+
+  .footer {
+    max-width: 980px;
+    margin: 14px auto 0;
+    font-size: 11px;
+    color: var(--text-muted);
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div>
+    <div class="page-title">HR Analytics · Analítica de Datos II — Semana 1</div>
+    <div class="page-subtitle">Andes Global Services Ecuador</div>
+  </div>
+  <div class="page-meta">Foco: Liderazgo, carga laboral y engagement<br>Quito · Guayaquil · Cuenca</div>
+</div>
+
+<div class="canvas-shell">
+  <nav class="nav" aria-label="Secciones del canvas">
+    <div class="nav-header">
+      <div class="nav-logo">HRA Canvas</div>
+      <div class="nav-project">Andes Global<br>Services EC</div>
+    </div>
+    <div class="nav-section-label">Diagnóstico</div>
+    <div class="nav-item active" onclick="showPanel('problema')" role="button" tabindex="0">
+      <i class="ti ti-alert-triangle" aria-hidden="true"></i> Problema
+    </div>
+    <div class="nav-item" onclick="showPanel('diseno')" role="button" tabindex="0">
+      <i class="ti ti-list-check" aria-hidden="true"></i> Diseño analítico
+    </div>
+    <div class="nav-section-label">Datos</div>
+    <div class="nav-item" onclick="showPanel('medicion')" role="button" tabindex="0">
+      <i class="ti ti-ruler-measure" aria-hidden="true"></i> Medición
+    </div>
+    <div class="nav-section-label">Decisión</div>
+    <div class="nav-item" onclick="showPanel('matriz')" role="button" tabindex="0">
+      <i class="ti ti-target" aria-hidden="true"></i> Matriz de criticidad
+    </div>
+    <div class="nav-item" onclick="showPanel('cierre')" role="button" tabindex="0">
+      <i class="ti ti-shield-check" aria-hidden="true"></i> Cierre y riesgos
+    </div>
+  </nav>
+
+  <main class="main">
+
+    <!-- PANEL 1: PROBLEMA -->
+    <section id="panel-problema" class="panel visible" aria-label="Problema">
+      <div class="panel-heading">Síntoma y problema de fondo</div>
+      <div class="panel-sub">Indicadores clave deteriorados entre 2022 y Q1 2024</div>
+
+      <div class="kpi-row">
+        <div class="kpi">
+          <div class="kpi-label">Rotación voluntaria</div>
+          <div class="kpi-val danger">38%</div>
+          <div class="kpi-delta">↑ desde 24% en 2022</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Sale antes de 6 meses</div>
+          <div class="kpi-val danger">33%</div>
+          <div class="kpi-delta">Retención temprana crítica</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Engagement</div>
+          <div class="kpi-val warning">3.5/5</div>
+          <div class="kpi-delta">↓ desde 4.1</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Productividad</div>
+          <div class="kpi-val warning">83%</div>
+          <div class="kpi-delta">↓ desde 91%</div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-label">Problema de fondo</div>
+        <div class="section-text">El crecimiento de planta (<strong>+30% en menos de 10 meses</strong>) no fue acompañado por la misma capacidad de liderazgo, dotación ni gestión de carga. Supervisores nuevos, metas crecientes, equipos incompletos e instrucciones poco consistentes afectan la experiencia diaria del colaborador.</div>
+      </div>
+
+      <div class="two-col">
+        <div class="section-card">
+          <div class="section-label">Decisión gerencial central</div>
+          <div class="section-text">¿Qué equipos intervenir primero y qué palanca activar: <strong>liderazgo</strong>, <strong>rediseño de carga</strong> o <strong>ambas</strong>?</div>
+        </div>
+        <div class="section-card">
+          <div class="section-label">Señal por sede</div>
+          <div class="section-text"><strong>Guayaquil:</strong> señal más crítica<br><strong>Quito:</strong> riesgo intermedio<br><strong>Cuenca:</strong> referencia comparativa positiva</div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-label">Stakeholders y decisiones asociadas</div>
+        <table>
+          <thead>
+            <tr><th>Stakeholder</th><th>Qué necesita saber</th><th>Decisión posible</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Dirección General</strong></td>
+              <td class="muted">Equipos con mayor criticidad y tipo de intervención</td>
+              <td><span class="tag tag-blue">Inversión focalizada</span></td>
+            </tr>
+            <tr>
+              <td><strong>Talento Humano</strong></td>
+              <td class="muted">Qué pesa más: liderazgo, carga o combinación</td>
+              <td><span class="tag tag-amber">Coaching y formación</span></td>
+            </tr>
+            <tr>
+              <td><strong>Operaciones</strong></td>
+              <td class="muted">Si la carga real y los turnos son sostenibles</td>
+              <td><span class="tag tag-red">Rediseño de turnos</span></td>
+            </tr>
+            <tr>
+              <td><strong>Finanzas</strong></td>
+              <td class="muted">Qué intervención ofrece mejor uso del presupuesto</td>
+              <td><span class="tag tag-green">ROI y seguimiento</span></td>
+            </tr>
+            <tr>
+              <td><strong>Supervisores</strong></td>
+              <td class="muted">Qué prácticas necesitan soporte</td>
+              <td><span class="tag tag-gray">Acompañamiento desarrollo</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PANEL 2: DISEÑO ANALÍTICO -->
+    <section id="panel-diseno" class="panel" aria-label="Diseño analítico">
+      <div class="panel-heading">Diseño analítico del proyecto</div>
+      <div class="panel-sub">Objetivo HRA · Mapa analítico · Preguntas de investigación · Estrategia</div>
+
+      <div class="section-card">
+        <div class="section-label">Objetivo HRA</div>
+        <div class="section-text">Identificar y comparar, a nivel de equipos y líneas de negocio de las tres sedes, dónde el <strong>liderazgo percibido</strong> y la <strong>carga laboral</strong> se asocian con menor engagement, considerando experiencia del supervisor, complejidad de cuenta, cohorte de ingreso y sede, para orientar la priorización de intervenciones.</div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-label">Mapa analítico del problema</div>
+        <table>
+          <thead><tr><th>Componente</th><th>Elementos</th></tr></thead>
+          <tbody>
+            <tr><td><span class="tag tag-amber">Antecedentes</span></td><td class="muted">Liderazgo percibido bajo · Carga percibida alta · Dotación real vs. requerida · Supervisor nuevo o sin formación</td></tr>
+            <tr><td><span class="tag tag-gray">Mecanismos</span></td><td class="muted">Fatiga · Desgaste · Baja satisfacción · Baja seguridad psicológica · Poco acompañamiento</td></tr>
+            <tr><td><span class="tag tag-blue">Resultado central</span></td><td class="muted">Engagement del equipo (1–5) · Ausentismo · Permanencia a 6 meses · Intención de salida</td></tr>
+            <tr><td><span class="tag tag-red">Consecuencias</span></td><td class="muted">Rotación · Vacantes · Pérdida de productividad · Reclamos de cliente</td></tr>
+            <tr><td><span class="tag tag-gray">Controles</span></td><td class="muted">Sede · Línea de negocio · Complejidad de cuenta · Antigüedad/cohorte · Experiencia supervisor</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="section-card">
+        <div class="section-label">Preguntas de investigación</div>
+        <ul class="action-list">
+          <li><div class="action-num">D</div><div><strong>Descriptiva:</strong> ¿Qué equipos y líneas concentran menor engagement, menor liderazgo, mayor carga y mayor ausentismo en las tres sedes?</div></li>
+          <li><div class="action-num">R</div><div><strong>Relacional:</strong> ¿El liderazgo percibido y la carga laboral se asocian con el engagement, controlando sede, línea y complejidad?</div></li>
+          <li><div class="action-num">M</div><div><strong>De mecanismo:</strong> ¿La seguridad psicológica acompaña la relación entre liderazgo/carga y engagement?</div></li>
+          <li><div class="action-num">↗</div><div><strong>De decisión:</strong> ¿Qué equipos combinan bajo liderazgo + alta carga + bajo engagement con evidencia para intervención inmediata?</div></li>
+        </ul>
+        <div style="margin-top: 8px; font-size: 10px; color: var(--text-muted);">D = Descriptiva &nbsp;·&nbsp; R = Relacional &nbsp;·&nbsp; M = De mecanismo</div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-label">Estrategia analítica conceptual — 5 fases</div>
+        <table>
+          <thead><tr><th>Fase</th><th>Tipo</th><th>Uso para la decisión</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td><span class="tag tag-blue">Descriptivo</span></td><td class="muted">Ranking/heatmap de equipos por engagement, liderazgo, carga, ausentismo y rotación</td></tr>
+            <tr><td>2</td><td><span class="tag tag-gray">Comparativo</span></td><td class="muted">Comparar equipos similares por sede, línea y complejidad; evitar lecturas crudas por sede</td></tr>
+            <tr><td>3</td><td><span class="tag tag-amber">Relacional</span></td><td class="muted">Correlaciones Spearman/regresión para explorar asociación liderazgo/carga/engagement a nivel equipo</td></tr>
+            <tr><td>4</td><td><span class="tag tag-red">Priorización</span></td><td class="muted">Matriz de criticidad: bajo liderazgo + alta carga + bajo engagement + ausentismo/rotación</td></tr>
+            <tr><td>5</td><td><span class="tag tag-green">Seguimiento</span></td><td class="muted">Pre-post mensual en equipos intervenidos vs. comparables; no afirmar causalidad en fase inicial</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PANEL 3: MEDICIÓN -->
+    <section id="panel-medicion" class="panel" aria-label="Medición">
+      <div class="panel-heading">Medición y datos</div>
+      <div class="panel-sub">Operacionalización de constructos · Indicadores · Calidad de datos</div>
+
+      <div class="section-card">
+        <div class="section-label">Constructos operacionalizados</div>
+        <table>
+          <thead><tr><th>Constructo</th><th>Variable observable</th><th>Escala</th><th>Rol</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Engagement</strong></td><td class="muted">Promedio dimensión engagement por equipo</td><td>1–5</td><td><span class="tag tag-blue">Resultado</span></td></tr>
+            <tr><td><strong>Liderazgo percibido</strong></td><td class="muted">Promedio dimensión liderazgo por equipo</td><td>1–5</td><td><span class="tag tag-amber">Antecedente</span></td></tr>
+            <tr><td><strong>Carga percibida</strong></td><td class="muted">Promedio dimensión carga por equipo</td><td>1–5</td><td><span class="tag tag-amber">Antecedente</span></td></tr>
+            <tr><td><strong>Carga objetiva</strong></td><td class="muted">Horas extra/asesor + dotación real/requerida + turnos cubiertos por terceros</td><td>Índice</td><td><span class="tag tag-amber">Antecedente</span></td></tr>
+            <tr><td><strong>Seguridad psicológica</strong></td><td class="muted">Promedio dimensión seguridad psicológica</td><td>1–5</td><td><span class="tag tag-gray">Mecanismo</span></td></tr>
+            <tr><td><strong>Exp. supervisor</strong></td><td class="muted">Meses en cargo y formación completada</td><td>Meses / sí-no</td><td><span class="tag tag-red">Control</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="section-card">
+        <div class="section-label">Medidas e indicadores principales</div>
+        <table>
+          <thead><tr><th>Medida</th><th>Fórmula</th><th>Fuente</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Engagement</strong></td><td class="muted">Promedio ítems 1–5 por equipo</td><td>Encuesta</td></tr>
+            <tr><td><strong>Ausentismo mensual</strong></td><td class="muted">Días ausencia / días laborables × 100</td><td>Nómina</td></tr>
+            <tr><td><strong>Permanencia 6 meses</strong></td><td class="muted">Cohorte activa a 180 días / inicial × 100</td><td>HRIS</td></tr>
+            <tr><td><strong>Rotación voluntaria</strong></td><td class="muted">Salidas voluntarias / headcount prom. × 100</td><td>HRIS</td></tr>
+            <tr><td><strong>Índice de carga</strong></td><td class="muted">Carga 1–5 + horas extra/asesor + dotación real/req.</td><td>Encuesta + Nómina + Ops.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="two-col">
+        <div class="section-card">
+          <div class="section-label">Datos disponibles</div>
+          <div class="section-text" style="font-size: 12.5px; line-height: 1.65;">
+            Encuesta interna mar. 2024 (<strong>76% respuesta</strong>) · HRIS · Nómina · Horas extra · Ausencias · Sistemas de productividad · LMS de formación
+          </div>
+        </div>
+        <div class="section-card">
+          <div class="section-label">Problemas de calidad</div>
+          <div class="section-text" style="font-size: 12.5px; line-height: 1.65;">
+            Corte transversal · Posible sesgo de no-respuesta · Indicadores operativos no comparables entre clientes · ID único pendiente de integración encuesta-HRIS
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-label">Precauciones metodológicas obligatorias</div>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px;">
+          <span class="tag tag-blue">Mínimo 5 respuestas por equipo</span>
+          <span class="tag tag-amber">Solo reporte agregado</span>
+          <span class="tag tag-red">Sin uso punitivo individual</span>
+          <span class="tag tag-gray">Controlar complejidad de cuenta</span>
+          <span class="tag tag-green">Declarar limitaciones antes de interpretar</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 4: MATRIZ DE CRITICIDAD -->
+    <section id="panel-matriz" class="panel" aria-label="Matriz de criticidad">
+      <div class="panel-heading">Matriz de criticidad — espacio de decisión</div>
+      <div class="panel-sub">Equipos posicionados por liderazgo percibido vs. carga laboral · Ejemplo ilustrativo con datos hipotéticos</div>
+
+      <div class="filter-row" id="filter-row">
+        <button class="filter-btn selected" onclick="filterTeams('all', this)">Todos</button>
+        <button class="filter-btn" onclick="filterTeams('GYE', this)">Guayaquil</button>
+        <button class="filter-btn" onclick="filterTeams('UIO', this)">Quito</button>
+        <button class="filter-btn" onclick="filterTeams('CUE', this)">Cuenca</button>
+      </div>
+
+      <div class="matrix-area" id="matrixArea" role="img" aria-label="Matriz de criticidad: equipos posicionados por liderazgo y carga laboral">
+        <div class="axis-y-label">↑ Carga laboral (alta)</div>
+        <div class="axis-label-x">Liderazgo percibido (alto) →</div>
+        <div class="quadrant" style="left:5%; top:8%; width:43%; height:43%; background:rgba(208,59,59,0.07); border:1px dashed rgba(208,59,59,0.28); color:#a32d2d;">Zona crítica<br>Intervención urgente</div>
+        <div class="quadrant" style="right:5%; top:8%; width:43%; height:43%; background:rgba(237,161,0,0.07); border:1px dashed rgba(237,161,0,0.28); color:#854f0b;">Alta carga<br>Buen liderazgo</div>
+        <div class="quadrant" style="left:5%; bottom:8%; width:43%; height:38%; background:rgba(42,120,214,0.06); border:1px dashed rgba(42,120,214,0.28); color:#185fa5;">Carga baja<br>Liderazgo débil</div>
+        <div class="quadrant" style="right:5%; bottom:8%; width:43%; height:38%; background:rgba(12,163,12,0.06); border:1px dashed rgba(12,163,12,0.28); color:#3b6d11;">Zona saludable<br>Referencia</div>
+        <div id="teamDots"></div>
+        <div class="tooltip-box" id="tooltip"></div>
+      </div>
+
+      <div class="legend-row">
+        <span><span class="legend-dot" style="background:#d03b3b;"></span>Crítico (engagement &lt; 3.4)</span>
+        <span><span class="legend-dot" style="background:#eda100;"></span>Riesgo medio (3.4–3.9)</span>
+        <span><span class="legend-dot" style="background:#0ca30c;"></span>Saludable (&gt; 3.9)</span>
+        <span style="color: var(--text-muted);">Tamaño del punto = engagement relativo</span>
+      </div>
+
+      <div class="section-card highlight-card" style="margin-top: 14px;">
+        <div class="section-label">Conocimiento accionable esperado</div>
+        <div class="section-text">Si equipos con <strong>liderazgo &lt; 3.0</strong> y <strong>carga &gt; 4.0</strong> presentan engagement &lt; 3.4 y mayor ausentismo/rotación → intervención combinada: <strong>coaching a supervisores + revisión de turnos + ajuste de dotación</strong>, monitoreando mensualmente engagement, horas extra, ausentismo, permanencia a 6m y rotación voluntaria.</div>
+      </div>
+    </section>
+
+    <!-- PANEL 5: CIERRE Y RIESGOS -->
+    <section id="panel-cierre" class="panel" aria-label="Cierre y riesgos">
+      <div class="panel-heading">Cierre crítico — riesgos y autoevaluación</div>
+      <div class="panel-sub">Riesgos metodológicos · Riesgos éticos · Semáforo de calidad del proyecto</div>
+
+      <div class="section-card">
+        <div class="section-label">Riesgos metodológicos y éticos</div>
+        <div class="risk-row">
+          <div class="risk-dot" style="background:#d03b3b;"></div>
+          <div class="risk-body">
+            <div class="risk-name">Asociación vs. causalidad</div>
+            <div class="risk-text">Datos de un corte pueden mostrar relación, no causa. Mitigación: usar lenguaje prudente y seguimiento longitudinal/pre-post.</div>
+          </div>
+        </div>
+        <div class="risk-row">
+          <div class="risk-dot" style="background:#eda100;"></div>
+          <div class="risk-body">
+            <div class="risk-name">Comparar grupos no equivalentes</div>
+            <div class="risk-text">Las cuentas y sedes tienen complejidades distintas. Mitigación: controlar por complejidad, línea y sede; comparar equipos similares.</div>
+          </div>
+        </div>
+        <div class="risk-row">
+          <div class="risk-dot" style="background:#eda100;"></div>
+          <div class="risk-body">
+            <div class="risk-name">Datos incompletos o no comparables</div>
+            <div class="risk-text">Motivos de salida, horas extra o contratos comerciales pueden estar registrados de forma desigual. Mitigación: auditar calidad y estandarizar definiciones.</div>
+          </div>
+        </div>
+        <div class="risk-row">
+          <div class="risk-dot" style="background:#d03b3b;"></div>
+          <div class="risk-body">
+            <div class="risk-name">Estigmatizar sedes o equipos</div>
+            <div class="risk-text">Guayaquil podría leerse como "el problema". Mitigación: comunicar contexto; enfoque de apoyo, no sanción.</div>
+          </div>
+        </div>
+        <div class="risk-row">
+          <div class="risk-dot" style="background:#d03b3b;"></div>
+          <div class="risk-body">
+            <div class="risk-name">Uso punitivo o vulneración de anonimato</div>
+            <div class="risk-text">Cruces individuales encuesta-HRIS pueden identificar personas. Mitigación: reportar solo agregado con n mínimo; no usar datos para sanción.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-label">Autoevaluación tipo semáforo</div>
+        <div class="semaforo-row"><div class="dot-verde"></div><div>¿La cuestión estratégica de gestión humana es clara?</div></div>
+        <div class="semaforo-row"><div class="dot-verde"></div><div>¿Hay una decisión gerencial concreta asociada?</div></div>
+        <div class="semaforo-row"><div class="dot-verde"></div><div>¿El objetivo HRA es específico y medible?</div></div>
+        <div class="semaforo-row"><div class="dot-verde"></div><div>¿El mapa analítico tiene una variable resultado clara (engagement 1–5)?</div></div>
+        <div class="semaforo-row"><div class="dot-verde"></div><div>¿Las preguntas de investigación se derivan del mapa analítico?</div></div>
+        <div class="semaforo-row"><div class="dot-verde"></div><div>¿Cada constructo fue traducido en una variable observable?</div></div>
+        <div class="semaforo-row"><div class="dot-verde"></div><div>¿Cada medida tiene definición o fórmula explícita?</div></div>
+        <div class="semaforo-row"><div class="dot-amarillo" style="background:#eda100;"></div><div style="color: var(--text-secondary);">¿La fuente de datos es realista? — integración encuesta-HRIS pendiente de validar</div></div>
+        <div class="semaforo-row"><div class="dot-verde"></div><div>¿La unidad de análisis está definida (equipo/supervisor)?</div></div>
+        <div class="semaforo-row"><div class="dot-verde"></div><div>¿Se reconocen límites metodológicos y éticos del proyecto?</div></div>
+      </div>
+
+      <div class="section-card" style="border-left: 3px solid var(--accent);">
+        <div class="section-label">Conclusión de cierre</div>
+        <div class="section-text">El proyecto está suficientemente formulado para pasar a fase de análisis: foco único, variable resultado clara, decisión gerencial concreta y unidad de análisis definida. <strong>Ajuste crítico antes de avanzar:</strong> validar la integración de datos por equipo y la calidad de la encuesta/HRIS para evitar conclusiones débiles o riesgos de privacidad.</div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div class="footer">Analítica de Datos II — Semana 1 &nbsp;·&nbsp; Documento consolidado a partir de las dos propuestas de trabajo, ajustado a la rúbrica</div>
+
+<script>
+const teams = [
+  { id:'GYE-A', sede:'GYE', name:'GYE — Operaciones A', liderazgo:2.3, carga:4.5, engagement:3.0, ausentismo:'8.1%', rotacion:'41%' },
+  { id:'GYE-B', sede:'GYE', name:'GYE — Operaciones B', liderazgo:2.7, carga:4.2, engagement:3.2, ausentismo:'7.3%', rotacion:'38%' },
+  { id:'GYE-C', sede:'GYE', name:'GYE — Soporte',      liderazgo:3.1, carga:4.6, engagement:3.5, ausentismo:'6.0%', rotacion:'34%' },
+  { id:'UIO-A', sede:'UIO', name:'UIO — Ventas',        liderazgo:3.4, carga:3.8, engagement:3.7, ausentismo:'5.1%', rotacion:'28%' },
+  { id:'UIO-B', sede:'UIO', name:'UIO — TI',            liderazgo:3.8, carga:3.5, engagement:4.0, ausentismo:'3.8%', rotacion:'21%' },
+  { id:'UIO-C', sede:'UIO', name:'UIO — Logística',     liderazgo:2.9, carga:4.3, engagement:3.3, ausentismo:'6.5%', rotacion:'36%' },
+  { id:'CUE-A', sede:'CUE', name:'CUE — Operaciones',   liderazgo:4.1, carga:2.8, engagement:4.3, ausentismo:'2.9%', rotacion:'18%' },
+  { id:'CUE-B', sede:'CUE', name:'CUE — Serv. cliente', liderazgo:4.3, carga:2.5, engagement:4.5, ausentismo:'2.2%', rotacion:'14%' },
+];
+
+function getColor(t) {
+  if (t.engagement < 3.4) return '#d03b3b';
+  if (t.engagement < 3.9) return '#eda100';
+  return '#0ca30c';
+}
+
+function renderDots(filter) {
+  const area = document.getElementById('matrixArea');
+  area.querySelectorAll('.team-dot').forEach(d => d.remove());
+  document.getElementById('tooltip').style.display = 'none';
+
+  const W = area.offsetWidth;
+  const H = area.offsetHeight;
+  const padL = 42, padR = 20, padT = 22, padB = 32;
+  const innerW = W - padL - padR;
+  const innerH = H - padT - padB;
+
+  const visible = filter === 'all' ? teams : teams.filter(t => t.sede === filter);
+
+  visible.forEach(t => {
+    const xPct = (t.liderazgo - 1) / 4;
+    const yPct = 1 - (t.carga - 1) / 4;
+    const x = padL + xPct * innerW;
+    const y = padT + yPct * innerH;
+    const color = getColor(t);
+    const size = Math.round(22 + (t.engagement - 2.5) * 5);
+
+    const dot = document.createElement('div');
+    dot.className = 'team-dot';
+    Object.assign(dot.style, {
+      left: (x - size/2) + 'px',
+      top:  (y - size/2) + 'px',
+      width: size + 'px',
+      height: size + 'px',
+      background: color,
+      border: '2px solid rgba(255,255,255,0.5)',
+    });
+    dot.textContent = t.sede;
+    dot.setAttribute('aria-label', t.name + ' — liderazgo ' + t.liderazgo + ', carga ' + t.carga + ', engagement ' + t.engagement);
+
+    dot.addEventListener('mouseenter', function() {
+      const tt = document.getElementById('tooltip');
+      tt.style.display = 'block';
+      let tx = x + size/2 + 8;
+      let ty = y - 10;
+      if (tx + 175 > W) tx = x - size/2 - 185;
+      if (ty + 90 > H) ty = H - 95;
+      if (ty < 0) ty = 4;
+      tt.style.left = tx + 'px';
+      tt.style.top  = ty + 'px';
+      tt.innerHTML =
+        '<strong style="font-size:12px;">' + t.name + '</strong><br>' +
+        'Liderazgo: <strong>' + t.liderazgo + '</strong> &nbsp; Carga: <strong>' + t.carga + '</strong><br>' +
+        'Engagement: <strong>' + t.engagement + '</strong><br>' +
+        'Ausentismo: ' + t.ausentismo + ' &nbsp; Rotación: ' + t.rotacion;
+    });
+
+    dot.addEventListener('mouseleave', function() {
+      document.getElementById('tooltip').style.display = 'none';
+    });
+
+    area.appendChild(dot);
+  });
+}
+
+function filterTeams(sede, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('selected'));
+  if (btn) btn.classList.add('selected');
+  renderDots(sede);
+}
+
+const panelMap = { problema:0, diseno:1, medicion:2, matriz:3, cierre:4 };
+
+function showPanel(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('visible'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('visible');
+  const items = document.querySelectorAll('.nav-item');
+  if (items[panelMap[id]]) items[panelMap[id]].classList.add('active');
+  if (id === 'matriz') setTimeout(() => renderDots('all'), 60);
+}
+
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); item.click(); }
+  });
+});
+
+window.addEventListener('resize', () => {
+  const matrizVisible = document.getElementById('panel-matriz').classList.contains('visible');
+  if (matrizVisible) renderDots('all');
+});
+</script>
+
+</body>
+</html>
